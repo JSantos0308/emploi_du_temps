@@ -681,8 +681,11 @@
     const week = modalCtx.week, day = modalCtx.day, hour = modalCtx.hour, editing = modalCtx.editing;
     const type = $('courseType').value.trim();
     const loc = $('courseLocation').value.trim();
-    const duration = parseInt($('courseDuration').value, 10);
-
+    const duration = parseDurationInput($('courseDuration').value);
+      if (!isFinite(duration) || duration < 1 || duration > 24) {
+        $('modalError').textContent = "Indiquez une durée valide entre 1 et 24 heures.";
+        return;
+      }
     const catalogMatch = catalog.find((c) => c.name.toLowerCase() === title.toLowerCase());
     const subtitle = catalogMatch ? catalogMatch.subtitle : '';
 
@@ -698,6 +701,11 @@
     }
     saveLocation(loc);
     saveLocalAll(); scheduleCloudSave(); pushHistory(); renderCards(); refreshFilterOptions(); closeModal();
+  }
+  function parseDurationInput(val) {
+    const num = parseInt(String(val || '').replace(/[^0-9]/g, ''), 10);
+    if (!isFinite(num) || num < 1) return NaN;
+    return Math.min(num, 24);
   }
   function deleteCourse() {
     const week = modalCtx.week, editing = modalCtx.editing;
